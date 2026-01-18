@@ -5,11 +5,11 @@ const generateToken = (res, userId) => {
     expiresIn: "3d",
   });
 
-  // Secure cookie
+  // Cookie configuration for development (localhost)
   res.cookie("jwt", token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "None",
+    secure: false, // Set to false for localhost development
+    sameSite: "lax", // Changed from "None" to "lax" for localhost
     maxAge: 3 * 24 * 60 * 60 * 1000, // 3 days
   });
 };

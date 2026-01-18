@@ -24,7 +24,6 @@ export const signupuser = async (req, res) => {
             password: hashedPassword,
         });
         await newUser.save();
-        res.status(201).json({message:"User registered successfully"});
         if(newUser){
             generateToken(res, newUser._id);
             return res.status(201).json({

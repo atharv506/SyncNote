@@ -10,7 +10,13 @@ import http from "http";
 import { Server } from "socket.io";
 import userRoutes from "./routes/userRoutes.js"
 import documentRoutes from "./routes/documentRoutes.js"
-dotenv.config();
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+dotenv.config({ path: join(__dirname, '.env') });
 
 console.log("✅ Loaded MONGO_URL:", process.env.MONGO_URL);
 
@@ -27,22 +33,21 @@ app.use(
     credentials: true,
   })
 );
-const server = http.createServer(app);
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-});
 app.get("/", (req, res) => {
   res.send("API is running...");
 });
 app.use("/api/user", userRoutes);
 app.use("/api/documents", documentRoutes);
 
+const server = http.createServer(app);
+const PORT = process.env.PORT || 5000;
 
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5173"
+    origin: "http://localhost:5173",
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
   }
 });
 
@@ -62,5 +67,7 @@ io.on("connection", (socket) => {
   });
 });
 
-
+server.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});
 
